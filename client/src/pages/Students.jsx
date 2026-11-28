@@ -16,10 +16,14 @@ import { openPdf } from '../pdf';
 import { useAuth } from '../AuthContext.jsx';
 import { STUDENT_WRITE_ROLES } from '../roles.js';
 import { useCurrency } from '../SettingsContext.jsx';
+import OptionField from '../components/OptionField.jsx';
+import { NATIONALITIES, SEMESTERS, YEARS_OF_STUDY, STUDENT_STATUSES, nearbyYears } from '../lookups.js';
 
 const emptyForm = {
   first_name: '', middle_name: '', surname: '', gender: '', student_id: '', nrc_no: '',
   total_fees: 0, fees_paid: 0, year_of_graduation: '', program: '', status: 'Active',
+  nationality: '', date_of_birth: '', phone_number: '', email: '', residential_address: '',
+  intake_id: '', academic_year: '', year_of_study: '', semester: '',
 };
 
 const formatMoney = (n, cur) => `${cur}${Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
@@ -35,6 +39,8 @@ export default function Students() {
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(25);
   const [programs, setPrograms] = useState([]);
+  const [intakes, setIntakes] = useState([]);
+  const [academicYears, setAcademicYears] = useState([]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(emptyForm);
@@ -55,6 +61,10 @@ export default function Students() {
 
   useEffect(() => { load(); }, [load]);
   useEffect(() => { api.get('/programmes').then((res) => setPrograms(res.data)); }, []);
+  useEffect(() => {
+    api.get('/intakes').then((res) => setIntakes(res.data)).catch(() => {});
+    api.get('/academic-years').then((res) => setAcademicYears(res.data)).catch(() => {});
+  }, []);
 
   function openAdd() {
     setEditingId(null);
@@ -235,7 +245,7 @@ export default function Students() {
         />
       </Paper>
 
-      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} maxWidth="sm" fullWidth>
+      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} maxWidth="md" fullWidth>
         <DialogTitle>{editingId ? 'Edit Student' : 'Add Student'}</DialogTitle>
         <DialogContent>
           {error && <Typography color="error" variant="body2" sx={{ mb: 1 }}>{error}</Typography>}
@@ -274,8 +284,51 @@ export default function Students() {
               </TextField>
             </Grid>
             <Grid item xs={6}>
-              <TextField label="Year of Graduation" fullWidth value={form.year_of_graduation || ''}
-                onChange={(e) => setForm({ ...form, year_of_graduation: e.target.value })} />
+              <OptionField label="Year of Graduation" value={form.year_of_graduation}
+                onChange={(v) => setForm({ ...form, year_of_graduation: v })} options={nearbyYears()} />
+            </Grid>
+            <Grid item xs={6}>
+              <OptionField label="Nationality" value={form.nationality}
+                onChange={(v) => setForm({ ...form, nationality: v })} options={NATIONALITIES} />
+            </Grid>
+            <Grid item xs={6}>
+              <TextField label="Date of Birth" type="date" fullWidth value={form.date_of_birth || ''}
+                InputLabelProps={{ shrink: true }}
+                onChange={(e) => setForm({ ...form, date_of_birth: e.target.value })} />
+            </Grid>
+            <Grid item xs={6}>
+              <TextField label="Phone Number" fullWidth value={form.phone_number || ''}
+                onChange={(e) => setForm({ ...form, phone_number: e.target.value })} />
+            </Grid>
+            <Grid item xs={6}>
+              <TextField label="Email" fullWidth value={form.email || ''}
+                onChange={(e) => setForm({ ...form, email: e.target.value })} />
+            </Grid>
+            <Grid item xs={12}>
+              <TextField label="Residential Address" fullWidth value={form.residential_address || ''}
+                onChange={(e) => setForm({ ...form, residential_address: e.target.value })} />
+            </Grid>
+            <Grid item xs={6}>
+              <TextField select label="Intake" fullWidth value={form.intake_id || ''}
+                onChange={(e) => setForm({ ...form, intake_id: e.target.value })}>
+                <MenuItem value="">—</MenuItem>
+                {intakes.map((i) => <MenuItem key={i.id} value={i.id}>{i.label}</MenuItem>)}
+              </TextField>
+            </Grid>
+            <Grid item xs={6}>
+              <OptionField label="Academic Year" value={form.academic_year}
+                onChange={(v) => setForm({ ...form, academic_year: v })} options={academicYears.map((y) => y.label)} />
+            </Grid>
+            <Grid item xs={6}>
+              <TextField select label="Year of Study" fullWidth value={form.year_of_study || ''}
+                onChange={(e) => setForm({ ...form, year_of_study: e.target.value })}>
+                <MenuItem value="">—</MenuItem>
+                {YEARS_OF_STUDY.map((y) => <MenuItem key={y} value={y}>Year {y}</MenuItem>)}
+              </TextField>
+            </Grid>
+            <Grid item xs={6}>
+              <OptionField label="Semester" value={form.semester}
+                onChange={(v) => setForm({ ...form, semester: v })} options={SEMESTERS} />
             </Grid>
             <Grid item xs={6}>
               <TextField label="Total Fees (K)" type="number" fullWidth value={form.total_fees}
@@ -288,7 +341,7 @@ export default function Students() {
             <Grid item xs={6}>
               <TextField select label="Status" fullWidth value={form.status || 'Active'}
                 onChange={(e) => setForm({ ...form, status: e.target.value })}>
-                {['Active', 'Graduated', 'Deferred', 'Withdrawn', 'Suspended', 'Completed'].map((s) => (
+                {STUDENT_STATUSES.map((s) => (
                   <MenuItem key={s} value={s}>{s}</MenuItem>
                 ))}
               </TextField>

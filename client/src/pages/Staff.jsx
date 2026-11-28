@@ -11,6 +11,8 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import api from '../api';
 import { useAuth } from '../AuthContext.jsx';
 import { DEPARTMENT_WRITE_ROLES } from '../roles.js';
+import OptionField from '../components/OptionField.jsx';
+import { TITLES, NATIONALITIES, DISABILITIES, POSITIONS, ACADEMIC_RANKS, EMPLOYMENT_MODES, STUDY_LEVELS } from '../lookups.js';
 
 const emptyForm = {
   title: '', first_name: '', middle_name: '', last_name: '', gender: '', dob: '',
@@ -140,7 +142,7 @@ export default function Staff() {
         <DialogContent>
           {error && <Alert severity="error" sx={{ mb: 1 }}>{error}</Alert>}
           <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 2, mt: 1 }}>
-            <TextField label="Title (Mr/Mrs/Dr...)" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+            <OptionField label="Title" value={form.title} onChange={(v) => setForm({ ...form, title: v })} options={TITLES} />
             <TextField label="First Name" value={form.first_name} onChange={(e) => setForm({ ...form, first_name: e.target.value })} />
             <TextField label="Middle Name" value={form.middle_name} onChange={(e) => setForm({ ...form, middle_name: e.target.value })} />
             <TextField label="Last Name" value={form.last_name} onChange={(e) => setForm({ ...form, last_name: e.target.value })} />
@@ -151,22 +153,20 @@ export default function Staff() {
             <TextField label="Date of Birth" type="date" value={form.dob} onChange={(e) => setForm({ ...form, dob: e.target.value })} InputLabelProps={{ shrink: true }} />
             <TextField label="NRC Number" value={form.nrc_number} onChange={(e) => setForm({ ...form, nrc_number: e.target.value })} />
             <TextField label="Passport No." value={form.passport_no} onChange={(e) => setForm({ ...form, passport_no: e.target.value })} />
-            <TextField label="Nationality" value={form.nationality} onChange={(e) => setForm({ ...form, nationality: e.target.value })} />
+            <OptionField label="Nationality" value={form.nationality} onChange={(v) => setForm({ ...form, nationality: v })} options={NATIONALITIES} />
             <TextField label="Email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
             <TextField label="Phone Number" value={form.phone_number} onChange={(e) => setForm({ ...form, phone_number: e.target.value })} />
             <TextField label="Postal Address" value={form.postal_address} onChange={(e) => setForm({ ...form, postal_address: e.target.value })} />
-            <TextField label="Disability" value={form.disability} onChange={(e) => setForm({ ...form, disability: e.target.value })} />
+            <OptionField label="Disability" value={form.disability} onChange={(v) => setForm({ ...form, disability: v })} options={DISABILITIES} />
             <TextField select label="Department" value={form.department_id} onChange={(e) => setForm({ ...form, department_id: e.target.value })}>
               <MenuItem value="">—</MenuItem>
               {departments.map((d) => <MenuItem key={d.id} value={d.id}>{d.name}</MenuItem>)}
             </TextField>
-            <TextField label="Position" value={form.position} onChange={(e) => setForm({ ...form, position: e.target.value })}
-              placeholder="Lecturer, Accountant, Registrar..." />
-            <TextField label="Academic Rank" value={form.academic_rank} onChange={(e) => setForm({ ...form, academic_rank: e.target.value })} />
+            <OptionField label="Position" value={form.position} onChange={(v) => setForm({ ...form, position: v })} options={POSITIONS} />
+            <OptionField label="Academic Rank" value={form.academic_rank} onChange={(v) => setForm({ ...form, academic_rank: v })} options={ACADEMIC_RANKS} />
             <TextField label="Date Employed" type="date" value={form.date_employed} onChange={(e) => setForm({ ...form, date_employed: e.target.value })} InputLabelProps={{ shrink: true }} />
-            <TextField label="Mode of Employment" value={form.mode_of_employment} onChange={(e) => setForm({ ...form, mode_of_employment: e.target.value })}
-              placeholder="Full-time, Part-time..." />
-            <TextField label="Highest Level of Study" value={form.highest_level_of_study} onChange={(e) => setForm({ ...form, highest_level_of_study: e.target.value })} />
+            <OptionField label="Mode of Employment" value={form.mode_of_employment} onChange={(v) => setForm({ ...form, mode_of_employment: v })} options={EMPLOYMENT_MODES} />
+            <OptionField label="Highest Level of Study" value={form.highest_level_of_study} onChange={(v) => setForm({ ...form, highest_level_of_study: v })} options={STUDY_LEVELS} />
             <TextField label="Field of Study" value={form.field_of_study} onChange={(e) => setForm({ ...form, field_of_study: e.target.value })} />
           </Box>
         </DialogContent>

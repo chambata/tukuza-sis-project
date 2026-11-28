@@ -146,6 +146,43 @@ rejected. I don't have hosting credentials for the school's actual domain,
 so deploying it live is the one piece I couldn't finish myself — see
 `web-portal/README.md` for exact steps (Render/Railway/VPS).
 
+### Results mark sheet, student accounts, dropdowns, paste
+
+Changes from hands-on testing of the first build:
+
+- **Results — Mark Sheet** (new *Results* menu item for Lecturers, Examinations
+  Officers, Administrators and Super Administrators): pick a course, year and
+  semester and work on the whole class in one table — Test 1–3, Assignment 1–3,
+  Mock Exam (plus any columns you add), **Course Work Total**, Exam, Final,
+  Grade and status. Final and grade update as you type. Enter or ↓ moves down a
+  column; a column copied from Excel can be pasted straight in. A lecturer sees
+  only courses assigned to them. If nobody is registered yet, one button
+  registers the programme's active students.
+- **Verification workflow on the same screen**: the Lecturer saves and *submits*;
+  the Examinations Officer reviews, then *returns it to the lecturer* (to
+  correct), *approves*, *publishes* (students are notified and can now see it)
+  and *locks* — for everyone eligible, or just the students ticked. A
+  submitted row can't be edited by the lecturer, and an exam mark is required
+  before submitting (enter 0 if the student didn't sit). Bulk actions never
+  move a result that isn't at the right stage, so "approve all" can't quietly
+  un-publish anything.
+- **Student Accounts** (Super Administrator and Administrator): create one
+  login by searching for the student, or generate logins for every student who
+  lacks one, with random temporary passwords shown once as a downloadable /
+  printable list. Students must choose their own password at first sign-in.
+- **Dropdowns**: staff (title, nationality, disability, rank, position, mode of
+  employment, highest level of study), student (nationality, intake, academic
+  year, year of study, semester, graduation year — several of these fields
+  existed on the server but the form never offered them), course year of study,
+  and the result form's course and assessment names. They are type-in
+  dropdowns, so an unusual or previously saved value is never lost.
+- **Right-click Cut / Copy / Paste** and a proper Edit menu. Electron windows
+  have no right-click menu at all by default, which is why there was nowhere to
+  choose Paste. (The paste action is verified in a real Electron window on
+  Linux; please confirm on your Windows PC.)
+- Fixed along the way: an Administrator couldn't assign lecturers to courses,
+  because the lecturer list came from a Super Administrator-only endpoint.
+
 ### Remote access & security hardening (`cloudflared/`)
 
 For letting students view results and lecturers edit them from a browser, the

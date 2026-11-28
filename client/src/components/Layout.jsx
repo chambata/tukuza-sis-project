@@ -19,13 +19,15 @@ import MenuBookIcon from '@mui/icons-material/MenuBook';
 import GradeIcon from '@mui/icons-material/Grade';
 import CampaignIcon from '@mui/icons-material/Campaign';
 import SettingsIcon from '@mui/icons-material/Settings';
+import AssignmentIcon from '@mui/icons-material/Assignment';
+import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
 import { useAuth } from '../AuthContext.jsx';
 import { useSettings } from '../SettingsContext.jsx';
 import NotificationBell from './NotificationBell.jsx';
 import ChangePasswordDialog from './ChangePasswordDialog.jsx';
 import {
   STAFF_ROLES, STUDENT, PROGRAMME_WRITE_ROLES, INTAKE_WRITE_ROLES,
-  DEPARTMENT_WRITE_ROLES, FINANCE_ROLES, SYSTEM_ADMIN_ROLES, GRADE_SCALE_WRITE_ROLES,
+  DEPARTMENT_WRITE_ROLES, FINANCE_ROLES, SYSTEM_ADMIN_ROLES, GRADE_SCALE_WRITE_ROLES, RESULTS_SHEET_ROLES, STUDENT_LOGIN_ROLES,
 } from '../roles.js';
 
 const DRAWER_WIDTH = 230;
@@ -34,8 +36,10 @@ const NAV_ITEMS = [
   { label: 'My Profile', path: '/me', icon: <PersonIcon />, roles: [STUDENT] },
   { label: 'Dashboard', path: '/', icon: <DashboardIcon />, roles: STAFF_ROLES },
   { label: 'Students', path: '/students', icon: <SchoolIcon />, roles: STAFF_ROLES },
+  { label: 'Student Accounts', path: '/student-accounts', icon: <ManageAccountsIcon />, roles: STUDENT_LOGIN_ROLES },
   { label: 'Academic Staff', path: '/staff', icon: <GroupIcon />, roles: STAFF_ROLES },
   { label: 'Courses', path: '/courses', icon: <MenuBookIcon />, roles: STAFF_ROLES },
+  { label: 'Results', path: '/results', icon: <AssignmentIcon />, roles: RESULTS_SHEET_ROLES },
   { label: 'Finance', path: '/finance', icon: <PaymentsIcon />, roles: FINANCE_ROLES },
   { label: 'Announcements', path: '/announcements', icon: <CampaignIcon />, roles: null },
   { label: 'Programmes', path: '/programmes', icon: <SchoolIcon />, roles: PROGRAMME_WRITE_ROLES },

@@ -45,7 +45,7 @@ router.post('/login', (req, res) => {
   const token = jwt.sign(payload, getJwtSecret(), { expiresIn: '12h' });
   req.user = payload;
   logAction(req, 'LOGIN', 'users', user.id, { ip: req.ip });
-  res.json({ token, user: payload, mustChangePassword: password === DEFAULT_ADMIN_PASSWORD });
+  res.json({ token, user: payload, mustChangePassword: password === DEFAULT_ADMIN_PASSWORD || !!user.must_change_password });
 });
 
 router.get('/me', requireAuth, (req, res) => {
@@ -65,7 +65,7 @@ router.post('/change-password', requireAuth, (req, res) => {
     return res.status(401).json({ error: 'Current password is incorrect' });
   }
   const hash = bcrypt.hashSync(newPassword, 10);
-  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hash, user.id);
+  db.prepare('UPDATE users SET password_hash = ?, must_change_password = 0 WHERE id = ?').run(hash, user.id);
   invalidateDefaultPasswordCache();
   logAction(req, 'CHANGE_PASSWORD', 'users', user.id);
   res.json({ ok: true });

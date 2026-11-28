@@ -7,6 +7,15 @@ const { COURSE_WRITE_ROLES, STAFF_ROLES, LECTURER } = require('../lib/roles');
 const router = express.Router();
 router.use(requireAuth, requireRole(...STAFF_ROLES));
 
+// Lecturers available to assign to a course. The full user list is Super
+// Administrator-only, so without this an Administrator would see an empty
+// "Lecturer" dropdown and could never assign anyone.
+router.get('/lecturers', requireRole(...COURSE_WRITE_ROLES), (req, res) => {
+  res.json(db.prepare(
+    "SELECT id, full_name, username FROM users WHERE role = 'Lecturer' AND is_active = 1 ORDER BY full_name"
+  ).all());
+});
+
 router.get('/', (req, res) => {
   const { programme_id, mine } = req.query;
   const where = [];

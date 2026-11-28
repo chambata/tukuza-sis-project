@@ -9,6 +9,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import api from '../api';
 import { useAuth } from '../AuthContext.jsx';
 import { COURSE_WRITE_ROLES } from '../roles.js';
+import { YEARS_OF_STUDY } from '../lookups.js';
 
 const emptyForm = { course_code: '', course_name: '', programme_id: '', year_of_study: '', semester: '', credit_hours: '', lecturer_user_id: '', status: 'Active' };
 
@@ -30,7 +31,7 @@ export default function Courses() {
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
     api.get('/programmes').then((res) => setProgrammes(res.data));
-    api.get('/users').then((res) => setLecturers(res.data.filter((u) => u.role === 'Lecturer'))).catch(() => {});
+    api.get('/courses/lecturers').then((res) => setLecturers(res.data)).catch(() => {});
   }, []);
 
   function openAdd() {
@@ -137,7 +138,10 @@ export default function Courses() {
               <MenuItem value="">—</MenuItem>
               {lecturers.map((l) => <MenuItem key={l.id} value={l.id}>{l.full_name || l.username}</MenuItem>)}
             </TextField>
-            <TextField label="Year of Study" type="number" value={form.year_of_study} onChange={(e) => setForm({ ...form, year_of_study: e.target.value })} />
+            <TextField select label="Year of Study" value={form.year_of_study || ''} onChange={(e) => setForm({ ...form, year_of_study: e.target.value })}>
+              <MenuItem value="">—</MenuItem>
+              {YEARS_OF_STUDY.map((y) => <MenuItem key={y} value={y}>Year {y}</MenuItem>)}
+            </TextField>
             <TextField select label="Semester" value={form.semester} onChange={(e) => setForm({ ...form, semester: e.target.value })}>
               {['Semester 1', 'Semester 2', 'Full Year'].map((s) => <MenuItem key={s} value={s}>{s}</MenuItem>)}
             </TextField>

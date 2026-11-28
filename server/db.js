@@ -114,6 +114,8 @@ rebuildTableIfCheckOutdated('payments', 'EFT', (row) => row);
 
 // Straightforward new columns on tables whose CHECK constraints didn't change.
 addColumnIfMissing('users', 'assigned_program', 'TEXT');
+// Set for accounts created with a generated temporary password: the user must choose their own at first login.
+addColumnIfMissing('users', 'must_change_password', 'INTEGER NOT NULL DEFAULT 0');
 addColumnIfMissing('departments', 'code', 'TEXT');
 addColumnIfMissing('departments', 'head_of_department', 'TEXT');
 addColumnIfMissing('departments', 'description', 'TEXT');

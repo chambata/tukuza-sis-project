@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Dialog, DialogTitle, DialogContent, DialogActions, TextField, Button, Alert, Typography } from '@mui/material';
 import api from '../api';
 
-// `forced` = the account is still using the published default password, so
+// `forced` = the account is on a temporary/default password, so
 // the dialog can't be dismissed until it's changed (remote access to the
 // server stays switched off until then — see server/index.js).
 export default function ChangePasswordDialog({ open, forced, onClose, onChanged }) {
@@ -34,8 +34,8 @@ export default function ChangePasswordDialog({ open, forced, onClose, onChanged 
       <DialogContent>
         {forced && (
           <Alert severity="warning" sx={{ mb: 2 }}>
-            You're signed in with the default password, which is published publicly.
-            Choose a new one now — remote access to this system stays switched off until you do.
+            You're signed in with a temporary or default password.
+            Please choose your own now. (For the administrator account, remote access to this system stays switched off until you do.)
           </Alert>
         )}
         {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}

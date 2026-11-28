@@ -20,10 +20,13 @@ import Courses from './pages/Courses.jsx';
 import GradeScales from './pages/GradeScales.jsx';
 import Announcements from './pages/Announcements.jsx';
 import Settings from './pages/Settings.jsx';
+import MarkSheet from './pages/MarkSheet.jsx';
+import StudentAccounts from './pages/StudentAccounts.jsx';
 import { useAuth } from './AuthContext.jsx';
 import {
   STAFF_ROLES, STUDENT, FINANCE_ROLES, PROGRAMME_WRITE_ROLES, INTAKE_WRITE_ROLES,
   DEPARTMENT_WRITE_ROLES, SYSTEM_ADMIN_ROLES, GRADE_SCALE_WRITE_ROLES,
+  RESULTS_SHEET_ROLES, STUDENT_LOGIN_ROLES,
 } from './roles.js';
 
 // Student accounts land on their own profile instead of the staff dashboard.
@@ -151,6 +154,22 @@ export default function App() {
         element={
           <ProtectedRoute roles={SYSTEM_ADMIN_ROLES}>
             <Layout><AcademicYears /></Layout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/results"
+        element={
+          <ProtectedRoute roles={RESULTS_SHEET_ROLES}>
+            <Layout><MarkSheet /></Layout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/student-accounts"
+        element={
+          <ProtectedRoute roles={STUDENT_LOGIN_ROLES}>
+            <Layout><StudentAccounts /></Layout>
           </ProtectedRoute>
         }
       />

@@ -19,3 +19,9 @@ export const COURSE_WRITE_ROLES = [SUPER_ADMIN, ADMINISTRATOR];
 export const COURSE_REGISTRATION_ROLES = [SUPER_ADMIN, ADMINISTRATOR, REGISTRAR];
 export const GRADE_SCALE_WRITE_ROLES = [SUPER_ADMIN, ADMINISTRATOR];
 export const ANNOUNCEMENT_WRITE_ROLES = [SUPER_ADMIN, ADMINISTRATOR];
+
+// Everyone who opens the course mark sheet: lecturers enter marks, examinations officers verify/publish.
+export const RESULTS_SHEET_ROLES = [...new Set([...RESULTS_ENTRY_ROLES, ...RESULTS_APPROVAL_ROLES])];
+
+// Can create student portal logins (one at a time or in bulk).
+export const STUDENT_LOGIN_ROLES = [SUPER_ADMIN, ADMINISTRATOR];

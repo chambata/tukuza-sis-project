@@ -23,6 +23,8 @@ import {
   COURSE_REGISTRATION_ROLES,
 } from '../roles.js';
 import { useCurrency } from '../SettingsContext.jsx';
+import OptionField from '../components/OptionField.jsx';
+import { ASSESSMENT_NAMES } from '../lookups.js';
 
 const formatMoney = (n, cur) => `${cur}${Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
 const emptyResultForm = { course_name: '', academic_year: '', semester: '', components: [], exam_score: '' };
@@ -155,7 +157,9 @@ export default function StudentDetail() {
 
   async function saveResult() {
     setResultError('');
+    const matchedCourse = courses.find((c) => c.course_name === resultForm.course_name);
     const payload = {
+      course_id: matchedCourse ? matchedCourse.id : undefined,
       course_name: resultForm.course_name,
       academic_year: resultForm.academic_year,
       semester: resultForm.semester,
@@ -438,8 +442,11 @@ export default function StudentDetail() {
         <DialogTitle>{editingResultId ? 'Edit Result' : 'Add Result'}</DialogTitle>
         <DialogContent>
           {resultError && <Alert severity="error" sx={{ mb: 1 }}>{resultError}</Alert>}
-          <TextField label="Course Name" fullWidth sx={{ mt: 1 }}
-            value={resultForm.course_name} onChange={(e) => setResultForm({ ...resultForm, course_name: e.target.value })} />
+          <Box sx={{ mt: 1 }}>
+            <OptionField label="Course" value={resultForm.course_name}
+              onChange={(v) => setResultForm({ ...resultForm, course_name: v })}
+              options={courses.map((c) => c.course_name)} />
+          </Box>
           <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2, mt: 2 }}>
             <TextField select label="Academic Year" value={resultForm.academic_year}
               onChange={(e) => setResultForm({ ...resultForm, academic_year: e.target.value })}>
@@ -454,11 +461,10 @@ export default function StudentDetail() {
           <Typography fontWeight={600} sx={{ mt: 3, mb: 1 }}>Continuous Assessment Components</Typography>
           {resultForm.components.map((c, i) => (
             <Box key={i} sx={{ display: 'flex', gap: 1, mb: 1, alignItems: 'center' }}>
-              <TextField
-                size="small" label="Component" value={c.component_name} sx={{ flex: 2 }}
-                onChange={(e) => updateComponentRow(i, 'component_name', e.target.value)}
-                placeholder="e.g. Assignment, Test, Quiz"
-              />
+              <Box sx={{ flex: 2 }}>
+                <OptionField size="small" label="Component" value={c.component_name}
+                  onChange={(v) => updateComponentRow(i, 'component_name', v)} options={ASSESSMENT_NAMES} />
+              </Box>
               <TextField
                 size="small" label="Score" type="number" sx={{ flex: 1 }} value={c.score}
                 onChange={(e) => updateComponentRow(i, 'score', e.target.value)}

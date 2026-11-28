@@ -1,4 +1,5 @@
-const { app, BrowserWindow, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, dialog } = require('electron');
+const { contextMenuTemplate, applicationMenuTemplate } = require('./editMenu');
 const path = require('path');
 
 const isDev = process.env.NODE_ENV === 'development';
@@ -26,6 +27,7 @@ function startServer() {
 }
 
 function createWindow() {
+  Menu.setApplicationMenu(Menu.buildFromTemplate(applicationMenuTemplate()));
   const win = new BrowserWindow({
     width: 1280,
     height: 800,
@@ -40,6 +42,12 @@ function createWindow() {
   });
 
   win.setMenuBarVisibility(false);
+
+  // Right-click Cut / Copy / Paste / Select All in text fields.
+  win.webContents.on('context-menu', (_event, params) => {
+    const template = contextMenuTemplate(params);
+    if (template) Menu.buildFromTemplate(template).popup({ window: win });
+  });
 
   if (isDev) {
     win.loadURL('http://localhost:5173');

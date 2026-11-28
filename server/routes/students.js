@@ -170,6 +170,70 @@ router.get('/report.pdf', requireRole(...STAFF_ROLES), (req, res) => {
 
 // GET /api/students/me — self-service endpoint for the Student role. Must be
 // registered before the generic /:id route below.
+// --- Student portal accounts: find who lacks one, and create them in bulk ---
+// (declared before the "/:id" routes so these paths aren't read as an id)
+const crypto = require('crypto');
+const PW_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789'; // no look-alikes (0/O, 1/l/I)
+function generatePassword(length = 8) {
+  let out = '';
+  for (let i = 0; i < length; i++) out += PW_CHARS[crypto.randomInt(PW_CHARS.length)];
+  return out;
+}
+const NO_LOGIN = 'NOT EXISTS (SELECT 1 FROM users u WHERE u.linked_student_id = s.id)';
+
+router.get('/login-status', requireRole(SUPER_ADMIN, ADMINISTRATOR), (req, res) => {
+  const total = db.prepare("SELECT COUNT(*) AS c FROM students s WHERE s.status = 'Active'").get().c;
+  const withoutLogin = db.prepare(`SELECT COUNT(*) AS c FROM students s WHERE s.status = 'Active' AND ${NO_LOGIN}`).get().c;
+  res.json({ total, withLogin: total - withoutLogin, withoutLogin });
+});
+
+router.get('/without-login', requireRole(SUPER_ADMIN, ADMINISTRATOR), (req, res) => {
+  const q = `%${String(req.query.search || '').trim()}%`;
+  const rows = db.prepare(`
+    SELECT s.id, s.student_id, s.first_name, s.middle_name, s.surname, s.program
+    FROM students s
+    WHERE ${NO_LOGIN} AND (s.first_name LIKE @q OR s.surname LIKE @q OR s.student_id LIKE @q)
+    ORDER BY s.surname, s.first_name LIMIT 20
+  `).all({ q });
+  res.json(rows);
+});
+
+// Creates a portal login (username = Student ID) with a random temporary
+// password for every active student who doesn't have one yet. The passwords
+// exist in plain text only in this response — the caller must save/print the
+// list now — and each student is made to choose their own at first sign-in.
+// Hashing is async so a few hundred students don't freeze the whole server.
+router.post('/bulk-create-logins', requireRole(SUPER_ADMIN, ADMINISTRATOR), async (req, res) => {
+  try {
+    const students = db.prepare(`
+      SELECT s.id, s.student_id, s.first_name, s.surname, s.program
+      FROM students s WHERE s.status = 'Active' AND ${NO_LOGIN} ORDER BY s.surname, s.first_name
+    `).all();
+    const taken = new Set(db.prepare('SELECT username FROM users').all().map((u) => u.username));
+    const insert = db.prepare(`
+      INSERT INTO users (username, password_hash, full_name, role, linked_student_id, must_change_password)
+      VALUES (?, ?, ?, 'Student', ?, 1)
+    `);
+    const created = []; const skipped = [];
+    for (const st of students) {
+      if (!st.student_id || taken.has(st.student_id)) {
+        skipped.push({ student: `${st.first_name} ${st.surname}`, reason: st.student_id ? 'A user with this username already exists' : 'No Student ID' });
+        continue;
+      }
+      const password = generatePassword();
+      const hash = await bcrypt.hash(password, 10);
+      insert.run(st.student_id, hash, `${st.first_name} ${st.surname}`, st.id);
+      taken.add(st.student_id);
+      created.push({ student_id: st.student_id, name: `${st.first_name} ${st.surname}`, program: st.program || '', username: st.student_id, password });
+    }
+    logAction(req, 'BULK_CREATE_LOGINS', 'users', null, { created: created.length, skipped: skipped.length });
+    res.json({ created, skipped });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to create student logins' });
+  }
+});
+
 router.get('/me', requireRole(STUDENT), (req, res) => {
   if (!req.user.linked_student_id) {
     return res.status(404).json({ error: 'Your account is not linked to a student record. Contact the registrar.' });

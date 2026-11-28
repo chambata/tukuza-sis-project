@@ -2,7 +2,7 @@ const express = require('express');
 const db = require('../db');
 const { requireAuth, requireRole } = require('../middleware/auth');
 const { logAction } = require('../audit');
-const { computeGrade } = require('../lib/grades');
+const { recompute } = require('../lib/resultsCalc');
 const { RESULTS_ENTRY_ROLES, RESULTS_APPROVAL_ROLES, SUPER_ADMIN, STUDENT } = require('../lib/roles');
 const { notifyStudent } = require('../lib/notifications');
 
@@ -14,17 +14,6 @@ function withComponents(result) {
     'SELECT * FROM assessment_components WHERE result_id = ? ORDER BY id'
   ).all(result.id);
   return { ...result, components };
-}
-
-function recompute(resultId, examScore) {
-  const components = db.prepare('SELECT * FROM assessment_components WHERE result_id = ?').all(resultId);
-  const caTotal = components.reduce((sum, c) => sum + (c.score || 0), 0);
-  const finalMark = caTotal + (examScore || 0);
-  const { grade, remark } = computeGrade(finalMark);
-  db.prepare(`
-    UPDATE results SET ca_total = ?, exam_score = ?, final_mark = ?, grade = ?, remark = ?, updated_at = datetime('now')
-    WHERE id = ?
-  `).run(caTotal, examScore, finalMark, grade, remark, resultId);
 }
 
 router.get('/', (req, res) => {

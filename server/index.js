@@ -115,6 +115,8 @@ app.use('/api/users', require('./routes/users'));
 app.use('/api/students', require('./routes/students'));
 app.use('/api/staff', require('./routes/staff'));
 app.use('/api/payments', require('./routes/payments'));
+// markSheet must come first so /api/results/sheet etc. aren't treated as a result id
+app.use('/api/results', require('./routes/markSheet'));
 app.use('/api/results', require('./routes/results'));
 app.use('/api/dashboard', require('./routes/dashboard'));
 app.use('/api/backups', require('./routes/backups'));
